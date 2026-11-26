@@ -38,4 +38,5 @@ docker-compose.prod.yml
 !renew-cert.sh
 
 certbot/conf
-certbot/www
+certbot/www.claude/*.local.md
+.worktrees/
