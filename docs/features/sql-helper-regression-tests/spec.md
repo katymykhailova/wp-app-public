@@ -8,27 +8,28 @@ feature_size: "S"
 
 # Spec — sql-helper-regression-tests
 
-<!-- instruction: one-line links to inputs used.
-> **Glossary:** [CONTEXT](./CONTEXT.md) (if present)
-> **Reference module / docs / channels used:** name the specific paths/queries read in step 5, or «None — only the interview + CONTEXT».
-Do not mention competitive-research or ideation scratch work here — those inform §1, they are not inputs to cite. -->
+> **Reference module / docs / channels used:** [Idea brief](../../idea-brief.md#7-recommendation), [Roadmap](../../roadmap.md#steps), [Architekturübersicht](../../architecture-map.md), `backend/src/_helpers/sqlHelpers/sqlHelpers.js` und die Aufrufstellen in den Controllern für Filialumsatz, Newsletter und Besucherzahlen.
 
 ## 1. Context
 
-<!-- instruction: 3–4 paragraphs.
-¶1 What we're solving — the concrete problem from the interview, for whom (cite a user segment).
-¶2 Why now — the trigger (incident, contract, deadline, strategic shift).
-¶3 The committed approach — 1–2 sentences. For M+/L this is the recommendation from the ideation pass; for XS/S it's the obvious direction from the deep-dive.
-¶4 (optional) Traceability context — reference-module patterns or quoted sources, AND the slot where critic `Override` resolutions emit «Decision override: <headline> — rationale: <reason>» bullets.
-This section is WHAT + WHY, not HOW. Do NOT name a concrete datastore / broker / framework / library here — that belongs to design. -->
+Der gemeinsam genutzte Abfragehelfer verarbeitet Auswahl, Filter, Sortierung und Gruppierung für mehrere Berichte. Die für die Wartung des Reportings zuständige Person braucht reproduzierbare Prüfungen, um unbeabsichtigte Änderungen vor dem schrittweisen Umbau zu erkennen.
+
+Der erste Schritt der Modernisierung verbindet eine Bestandsaufnahme mit priorisierten Befunden und automatisierten Prüfungen. Die geprüften Aufrufstellen belegen, dass die Berichte sowohl einzelne Abfragen als auch benannte Abfragefolgen verwenden.
+
+Die Prüfungen sichern bestätigtes Verhalten an beiden öffentlichen Aufrufpfaden mit festen Beispieldaten ab. Zu beobachteten Abweichungen hält der Audit Eingabe, Ist- und Sollverhalten sowie Priorität fest. Die Befunde bilden die Grundlage für separat abzustimmende Korrekturen.
 
 ## 2. Goals
 
-<!-- instruction: 2–3 measurable strategic outcomes as a bullet list. Each is a manifestation of the committed approach (§1 ¶3). No raw numbers here — numbers live in §7 KPIs. -->
+- Erzeugung und Parameterübergabe an beiden öffentlichen Aufrufpfaden reproduzierbar prüfen.
+- Bestätigtes Verhalten für Filter, Sortierung, Gruppierung und Aggregate vor dem Umbau absichern.
+- Abweichungen mit prüfbaren Beispielen und Prioritäten für die weitere Wartung erfassen.
 
 ## 3. Non-goals
 
-<!-- instruction: 3–4 explicit non-goals, each one sentence + a reason. Keeps scope honest. -->
+- Eigenständige Fehlerkorrekturen und Refactoring werden separat abgestimmt.
+- Das Antwortverhalten der drei vollständigen Berichte wird im zweiten Roadmap-Schritt geprüft.
+- Die Ausführung gegen eine Testdatenbank und der Vergleich mit dem Produktionsdialekt gehören zum dritten Roadmap-Schritt.
+- Neue Berichtsfunktionen und Oberflächen gehören zur späteren Modernisierung.
 
 ## 4. User stories
 
