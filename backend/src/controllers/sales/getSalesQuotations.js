@@ -186,7 +186,7 @@ const sourceFiliale = `SELECT DISTINCT
     ${sourceFrom}
       ORDER BY "label" ASC`;
 
-export default async (req, res) => {
+export default async (req, res, next) => {
   const dateStart =
     req.query?.dateStart || format(startOfYear(new Date()), "yyyyMMdd");
   const dateEnd = req.query?.dateEnd || format(new Date(), "yyyyMMdd");
@@ -237,6 +237,6 @@ export default async (req, res) => {
 
     res.status(200).json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };

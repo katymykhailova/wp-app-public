@@ -96,8 +96,20 @@ app.use("/app/customers", customersRouter);
 // app.use("", notFoundRouter); // fallthrough to 404
 
 app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const status = err.statusCode || err.status || 500;
+
   console.error(err.stack);
-  res.status(500).json({ message: "Something broke!", error: err.message });
+
+  res.status(status).json({
+    error:
+      status >= 500 && process.env.NODE_ENV === "production"
+        ? "Internal Server Error"
+        : err.message,
+  });
 });
 
 export default app;

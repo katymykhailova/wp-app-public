@@ -3,7 +3,7 @@ import config from "../../_config/config.js";
 
 const BASE_DIR = config.dbDir;
 
-export default async (req, res) => {
+export default async (req, res, next) => {
   try {
     const suppliers = await fsPromises.readFile(
       BASE_DIR + "/suppliers.json",
@@ -49,6 +49,6 @@ export default async (req, res) => {
       );
     res.status(200).json(suppliersNormalize);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
