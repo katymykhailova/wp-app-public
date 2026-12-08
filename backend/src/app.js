@@ -26,6 +26,8 @@ import visitorsRouter from "./routers/visitors.router.js";
 import purchasesRouter from "./routers/purchases.router.js";
 import customersRouter from "./routers/customers.router.js";
 
+import reportJobsRouter from "./routers/reportJobs.router.js";
+
 // import kundenRouter from "./routers/index.js";
 
 const app = express();
@@ -92,6 +94,8 @@ app.use("/app/sales", salesRouter);
 app.use("/app/visitors", visitorsRouter);
 app.use("/app/purchases", purchasesRouter);
 app.use("/app/customers", customersRouter);
+
+app.use("/app/report-jobs", reportJobsRouter);
 
 // app.use("", notFoundRouter); // fallthrough to 404
 

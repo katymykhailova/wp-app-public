@@ -1,6 +1,8 @@
 import { Worker } from "bullmq";
 import { createRedisConnection } from "../queues/connection.js";
 
+import getSalesByBranchService from "../services/sales/getSalesByBranch.service.js";
+
 const connection = createRedisConnection({
   maxRetriesPerRequest: null,
 });
@@ -9,14 +11,16 @@ const worker = new Worker(
   "reports",
   async (job) => {
     console.log("Processing job:", job.id);
-    console.log("Job name:", job.name);
-    console.log("Job data:", job.data);
 
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    const { reportType, ...query } = job.data;
 
-    return {
-      message: "Report generated successfully",
-    };
+    switch (reportType) {
+      case "sales-by-branch":
+        return await getSalesByBranchService(query);
+
+      default:
+        throw new Error(`Unknown report type: ${reportType}`);
+    }
   },
   { connection },
 );
