@@ -1,4 +1,4 @@
-import jwt from "../_services/tokenService.js";
+import jwt from "../services/tokenService.js";
 
 export default (req, res, next) => {
   const token = req.cookies.token;

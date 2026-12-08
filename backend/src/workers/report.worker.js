@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
 import { createRedisConnection } from "../queues/connection.js";
+import { exportToCsv } from "../services/sales/csv.service.js";
 
 import getSalesByBranchService from "../services/sales/getSalesByBranch.service.js";
 
@@ -15,8 +16,11 @@ const worker = new Worker(
     const { reportType, ...query } = job.data;
 
     switch (reportType) {
-      case "sales-by-branch":
-        return await getSalesByBranchService(query);
+      case "sales-by-branch": {
+        const report = await getSalesByBranchService(query);
+        const fileName = `${reportType}-${job.id}.csv`;
+        return await exportToCsv(report.data, fileName);
+      }
 
       default:
         throw new Error(`Unknown report type: ${reportType}`);

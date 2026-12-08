@@ -1,6 +1,6 @@
 import { Client } from "ldapts";
 import config from "../../_config/config.js";
-import jwt from "../../_services/tokenService.js";
+import jwt from "../../services/tokenService.js";
 import sendSuccessRes from "../../_helpers/sendSuccessRes.js";
 
 const LDAP_URL = config.ldap;
