@@ -2,6 +2,26 @@ networks:
   wp-net:
     driver: bridge
 
+x-backend-common: &backend-common
+  env_file: ./backend/.env
+  platform: linux/amd64
+  build:
+    context: ./backend
+    dockerfile: containers/api/Dockerfile
+    target: production
+  restart: unless-stopped
+  networks:
+    - wp-net
+  volumes:
+    - ./backend/db_daten:/app/db_daten
+  environment:
+    - ODBCINI=/etc/odbc.ini
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+  depends_on:
+    redis:
+      condition: service_healthy
+
 services:
   nginx:
     image: nginx:stable-alpine
@@ -16,6 +36,19 @@ services:
     restart: unless-stopped
     networks:
       - wp-net
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - wp-net
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
   frontend:
     container_name: frontend
@@ -26,19 +59,13 @@ services:
     restart: unless-stopped
     networks:
       - wp-net
-
   backend:
+    <<: *backend-common
     container_name: backend
-    env_file: ./backend/.env
-    platform: linux/amd64
-    build:
-      context: ./backend
-      dockerfile: containers/api/Dockerfile
-      target: production
-    restart: unless-stopped
-    networks:
-      - wp-net
-    volumes:
-      - ./backend/db_daten:/app/db_daten
-    environment:
-      - ODBCINI=/etc/odbc.ini
+  report-worker:
+    <<: *backend-common
+    command: ["node", "dist/workers/report.worker.js"]
+    stop_grace_period: 60s
+
+volumes:
+  redis_data:

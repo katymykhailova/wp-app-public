@@ -1,3 +1,8 @@
+x-backend-test: &backend-test
+  env_file: ./backend/.env.test
+  build:
+    target: test
+
 services:
   db2:
     image: icr.io/db2_community/db2
@@ -24,15 +29,15 @@ services:
     networks:
       - wp-net
   backend:
-    env_file: ./backend/.env.test
-    build:
-      target: test
+    <<: *backend-test
     volumes:
       - ./backend/network_data/Sortimentsdaten:/app/daten/Sortimentsdaten
       - ./backend/network_data/Werbung:/app/daten/Werbung
       - ./backend/network_data/Formulare:/app/daten/Formulare
       - ./backend/network_data/Richtlinien:/app/daten/Richtlinien
       - ./backend/network_data/Allgemein:/app/daten/Allgemein
+  report-worker:
+    <<: *backend-test
 
 volumes:
   db2_data:

@@ -1,15 +1,24 @@
+x-backend-dev: &backend-dev
+  env_file: ./backend/.env.development
+  build:
+    target: development
+  volumes:
+    - ./backend:/app
+    - /app/node_modules
+
 services:
-  backend:
-    build:
-      target: development
-    env_file: ./backend/.env.development
-    ports:
-      - "3200:3200"
-      - "9229:9229"
+  nginx:
     volumes:
-      - ./backend:/app
-      - /app/node_modules
-    command: npm run dev:debug
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+  redis-insight:
+    image: redis/redisinsight:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5540:5540"
+    volumes:
+      - redis_insight_data:/data
+    networks:
+      - wp-net
   frontend:
     build:
       target: development
@@ -18,6 +27,15 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
-  nginx:
-    volumes:
-      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+  backend:
+    <<: *backend-dev
+    ports:
+      - "3200:3200"
+      - "9229:9229"
+    command: npm run dev:debug
+  report-worker:
+    <<: *backend-dev
+    command: ["node", "src/workers/report.worker.js"]
+
+volumes:
+  redis_insight_data:
