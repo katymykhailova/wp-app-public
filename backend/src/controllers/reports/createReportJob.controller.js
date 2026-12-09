@@ -1,7 +1,7 @@
 import { reportQueue } from "../../queues/report.queue.js";
 import HttpError from "../../_helpers/HttpError.js";
 
-export default async function createReportJob(req, res, next) {
+const createReportJob = async (req, res, next) => {
   try {
     if (!req.body.reportType) {
       throw new HttpError(400, "Report type is required");
@@ -15,4 +15,6 @@ export default async function createReportJob(req, res, next) {
   } catch (error) {
     next(error);
   }
-}
+};
+
+export default createReportJob;

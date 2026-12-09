@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 import { createRedisConnection } from "../queues/connection.js";
-import { exportToCsv } from "../services/sales/csv.service.js";
+import { exportToCsv } from "../services/reports/csv.service.js";
 
 import getSalesByBranchService from "../services/sales/getSalesByBranch.service.js";
 

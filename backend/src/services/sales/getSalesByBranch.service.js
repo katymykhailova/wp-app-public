@@ -134,7 +134,7 @@ const sourceFiliale = `SELECT DISTINCT
       ${source}
       ORDER BY "label" ASC`;
 
-export default async (query = {}) => {
+const getSalesByBranch = async (query = {}) => {
   const dateStart =
     query?.dateStart || format(startOfYear(new Date()), "yyyyMMdd");
   const dateEnd = query?.dateEnd || format(new Date(), "yyyyMMdd");
@@ -187,3 +187,5 @@ export default async (query = {}) => {
 
   return data;
 };
+
+export default getSalesByBranch;

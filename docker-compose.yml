@@ -50,7 +50,17 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
-
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - wp-net
+    volumes:
+      - mailpit_data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
   frontend:
     container_name: frontend
     build:
@@ -71,3 +81,4 @@ services:
 volumes:
   redis_data:
   reports_data:
+  mailpit_data:

@@ -1,7 +1,7 @@
 import { reportQueue } from "../../queues/report.queue.js";
 import HttpError from "../../_helpers/HttpError.js";
 
-export default async function getReportJobStatus(req, res, next) {
+const getReportJobStatus = async (req, res, next) => {
   try {
     const { jobId } = req.params;
 
@@ -23,4 +23,6 @@ export default async function getReportJobStatus(req, res, next) {
   } catch (error) {
     next(error);
   }
-}
+};
+
+export default getReportJobStatus;

@@ -4,7 +4,7 @@ import config from "../../_config/config.js";
 
 const REPORTS_DIR = path.resolve(config.reportsDir);
 
-export const exportToCsv = async (data, fileName) => {
+const exportToCsv = async (data, fileName) => {
   if (!data.length) {
     throw new Error("No data to export");
   }
@@ -37,3 +37,5 @@ export const exportToCsv = async (data, fileName) => {
     format: "csv",
   };
 };
+
+export { exportToCsv };

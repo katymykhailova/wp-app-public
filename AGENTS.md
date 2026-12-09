@@ -13,3 +13,9 @@
 ## Changes to existing code
 
 - Before modifying existing code, analyze the relevant code and present a proposed plan in Russian. Wait for the user's approval of the plan before editing the code.
+
+## Coding standards
+
+- Follow the coding standards defined in `docs/coding-standards.md`.
+- Apply these standards to all new code and modifications to existing code.
+- Do not refactor unrelated code solely to enforce coding standards without the user's approval.
