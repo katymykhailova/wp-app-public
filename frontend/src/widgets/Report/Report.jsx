@@ -1,12 +1,22 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import { GrDocumentCsv, GrTable, GrBarChart } from "react-icons/gr";
+import {
+  GrDocumentCsv,
+  GrTable,
+  GrBarChart,
+  GrMailOption,
+} from "react-icons/gr";
 
 import { HiAdjustmentsHorizontal } from "react-icons/hi2";
 import { v4 as uuidv4 } from "uuid";
 
+import { useGetAllPersonalQuery } from "@/store/services";
+import { useCreateEmailJobMutation } from "@/store/services";
+import { useGetEmailJobsQuery } from "@/store/services";
+
 import MyDatePicker from "@/widgets/MyDatePicker";
 import MyCharts from "@/widgets/MyCharts";
 import ReportFilters from "@/widgets/ReportFilters";
+import EmailForm from "@/widgets/EmailForm";
 import { useClickOutside } from "@/shared/hooks";
 import Grid from "@/shared/ui/Grid";
 import Dropdown from "@/shared/ui/Dropdown";
@@ -32,6 +42,15 @@ const Report = ({
   defaultMode = "table",
   initialParams,
 }) => {
+  const {
+    data: personal = [],
+    isLoading: isPersonalLoading,
+    isError: isPersonalError,
+  } = useGetAllPersonalQuery();
+
+  const [createEmailJob, { isLoading: isSending, isError: isSendingError }] =
+    useCreateEmailJobMutation();
+
   const fieldsConfig =
     propFields && typeof propFields === "object" && "fields" in propFields
       ? propFields
@@ -63,9 +82,13 @@ const Report = ({
   const [selectedChart, setSelectedChart] = useState();
   const [appliedParams, setAppliedParams] = useState(null);
   const [loadedFields, setLoadedFields] = useState([]);
+  const [jobIds, setJobIds] = useState([]);
+  const [pollingInterval, setPollingInterval] = useState(0);
 
   const reportFiltersRef = useRef(null);
   const filtersButtonRef = useRef(null);
+  const emailFormRef = useRef(null);
+  const emailButtonRef = useRef(null);
   const chartDropdownRef = useRef(null);
   const chartButtonRef = useRef(null);
   const initializedRef = useRef(false);
@@ -75,11 +98,22 @@ const Report = ({
       chartDropdownRef,
       chartButtonRef,
       reportFiltersRef,
+      emailFormRef,
       filtersButtonRef,
+      emailButtonRef,
     ],
     [],
   );
 
+  const { currentData: emailJobsData } = useGetEmailJobsQuery(jobIds, {
+    skip: !jobIds.length,
+    pollingInterval,
+  });
+
+  const emailJobs = useMemo(
+    () => emailJobsData?.jobs ?? [],
+    [emailJobsData?.jobs],
+  );
   useEffect(() => {
     if (initializedRef.current || !fields || !Object.keys(fields).length)
       return;
@@ -127,6 +161,25 @@ const Report = ({
       );
     }
   }, [chartConfig]);
+
+  useEffect(() => {
+    if (!emailJobs.length) return;
+
+    const isFinished = emailJobs.every(({ status }) =>
+      ["completed", "failed", "not_found"].includes(status),
+    );
+
+    if (isFinished) {
+      setPollingInterval(0);
+    }
+  }, [emailJobs]);
+
+  useEffect(() => {
+    if (openDropdown !== "reportEmail") {
+      setPollingInterval(0);
+      setJobIds([]);
+    }
+  }, [openDropdown]);
 
   const selectedFieldKeys = useMemo(
     () => selectedFields.filter(({ checked }) => checked).map(({ key }) => key),
@@ -334,6 +387,17 @@ const Report = ({
   const handleClose = useCallback(() => setOpenDropdown(null), []);
   useClickOutside(refs, openDropdown !== null, handleClose);
 
+  const handleSend = async (data) => {
+    try {
+      const result = await createEmailJob(data).unwrap();
+
+      setJobIds(result.jobIds);
+      setPollingInterval(1000);
+    } catch (error) {
+      console.error("Email job creation failed:", error);
+    }
+  };
+
   const columns = useMemo(
     () =>
       (appliedParams?.visibleFields ?? []).map((key) => ({
@@ -419,6 +483,13 @@ const Report = ({
           >
             <GrDocumentCsv size="30px" className={s.iconCsv} />
           </Actions.Button>
+          <Actions.Button
+            onClick={() => handleDropdownToggle("reportEmail")}
+            title="email senden"
+            buttonRef={emailButtonRef}
+          >
+            <GrMailOption size="30px" className={s.iconCsv} />
+          </Actions.Button>
           {chartConfig?.length > 0 && (
             <Actions.Button
               onClick={handleViewModeChange}
@@ -481,6 +552,15 @@ const Report = ({
         onRemoveOrder={handleRemoveOrder}
         onSelectOrderField={handleSelectOrderField}
         onUpdateOrder={updateOrder}
+      />
+      <EmailForm
+        isEmailFormOpen={openDropdown === "reportEmail"}
+        recipients={personal}
+        onSend={handleSend}
+        emailFormRef={emailFormRef}
+        isSending={isSending}
+        emailJobs={emailJobs}
+        totalJobs={jobIds.length}
       />
     </>
   );

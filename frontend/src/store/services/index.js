@@ -9,3 +9,4 @@ export * from "@/store/services/salesService";
 export * from "@/store/services/visitorsService";
 export * from "@/store/services/purchasesService";
 export * from "@/store/services/customersService";
+export * from "@/store/services/emailJobsService";

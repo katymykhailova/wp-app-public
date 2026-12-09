@@ -1,0 +1,42 @@
+@use "@/styles/mixins" as *;
+@use "@/styles/variables" as *;
+
+.form {
+  position: absolute;
+  top: 0;
+  right: 0;
+  // display: block;
+  width: 600px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: $body-bg-madium;
+  color: $text-color-light;
+  opacity: 0;
+  pointer-events: none;
+
+  &.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    border: 1px solid $accent-color-primary;
+    background-color: transparent;
+    color: $text-color-light;
+  }
+
+  textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+}
