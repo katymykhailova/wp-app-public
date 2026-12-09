@@ -1,13 +1,9 @@
-import fsPromises from "fs/promises";
-import config from "../../_config/config.js";
-
-const BASE_DIR = config.dbDir;
+import getAllPersonalService from "../../services/personal/getAllPersonal.service.js";
 
 export default async (req, res, next) => {
   try {
-    const data = await fsPromises.readFile(BASE_DIR + "/personal.json", "utf8");
-    const jsonData = JSON.parse(data);
-    res.status(200).json(jsonData);
+    const data = await getAllPersonalService();
+    res.status(200).json(data);
   } catch (error) {
     next(error);
   }

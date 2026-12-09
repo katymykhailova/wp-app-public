@@ -1,4 +1,4 @@
-import transporter from "./transporter.service.js";
+import transporterService from "./transporter.service.js";
 import config from "../../_config/config.js";
 
 const sendEmail = async ({
@@ -10,7 +10,7 @@ const sendEmail = async ({
   cc,
   bcc,
 }) => {
-  const result = await transporter.sendMail({
+  const result = await transporterService.sendMail({
     from: config.smtp.from,
     to,
     subject,

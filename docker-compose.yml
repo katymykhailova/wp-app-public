@@ -77,6 +77,10 @@ services:
     <<: *backend-common
     command: ["node", "dist/workers/report.worker.js"]
     stop_grace_period: 60s
+  email-worker:
+    <<: *backend-common
+    command: ["node", "dist/workers/email.worker.js"]
+    stop_grace_period: 60s
 
 volumes:
   redis_data:

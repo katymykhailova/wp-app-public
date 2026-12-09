@@ -36,6 +36,9 @@ services:
   report-worker:
     <<: *backend-dev
     command: ["node", "src/workers/report.worker.js"]
+  email-worker:
+    <<: *backend-dev
+    command: ["node", "src/workers/email.worker.js"]
 
 volumes:
   redis_insight_data:

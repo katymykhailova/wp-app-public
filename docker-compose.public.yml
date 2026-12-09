@@ -10,3 +10,6 @@ services:
   report-worker:
     build:
       target: production-test
+  email-worker:
+    build:
+      target: production-test

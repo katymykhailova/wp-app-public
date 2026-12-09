@@ -38,6 +38,8 @@ services:
       - ./backend/network_data/Allgemein:/app/daten/Allgemein
   report-worker:
     <<: *backend-test
+  email-worker:
+    <<: *backend-test
 
 volumes:
   db2_data:
